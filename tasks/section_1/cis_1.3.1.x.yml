@@ -50,6 +50,7 @@
   when:
     - rhel8cis_rule_1_3_1_3
     - not rhel8cis_selinux_disable
+    - not ansible_check_mode or 'python3-libselinux' in ansible_facts['packages']
   tags:
     - level1-server
     - level1-workstation
@@ -69,6 +70,7 @@
   when:
     - rhel8cis_rule_1_3_1_4
     - not rhel8cis_selinux_disable
+    - not ansible_check_mode or 'python3-libselinux' in ansible_facts['packages']
   tags:
     - level1-server
     - level1-workstation
@@ -87,6 +89,7 @@
   when:
     - rhel8cis_rule_1_3_1_5
     - not rhel8cis_selinux_disable
+    - not ansible_check_mode or 'python3-libselinux' in ansible_facts['packages']
   tags:
     - level2-server
     - level2-workstation
@@ -126,7 +129,7 @@
         ps -eZ | grep unconfined_service_t | grep -Evw "tr|ps|egrep|bash|awk" | tr ':' ' ' | awk '{ print $NF }'
       args:
         executable: "{{ rhel8cis_shell_executable }}"
-      failed_when: false
+      failed_when: discovered_unconf_services.rc not in [ 0, 1 ]
       changed_when: false
       check_mode: false
       register: discovered_unconf_services

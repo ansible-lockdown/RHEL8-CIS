@@ -712,6 +712,7 @@
 - name: "2.1.22 | PATCH | Ensure X window server services are not in use"
   when:
     - not rhel8cis_xwindow_server
+    - not rhel8cis_desktop_required
     - rhel8cis_rule_2_1_22
   tags:
     - level2-server

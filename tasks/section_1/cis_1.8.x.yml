@@ -274,10 +274,22 @@
     - patch
     - gui
     - rule_1.8.6
-  ansible.builtin.lineinfile:
-    path: /etc/gdm/custom.conf
-    regexp: (?i)Enabled\s*=\s*true
-    state: absent
+  block:
+    - name: "1.8.6 | AUDIT | Ensure XDMCP is not enabled | Find GDM custom.conf with an xdmcp block"
+      ansible.builtin.find:
+        paths: /etc/gdm
+        patterns: custom.conf
+        contains: '^\s*\[xdmcp\]'
+      register: discovered_gdm_xdmcp_files
+
+    - name: "1.8.6 | PATCH | Ensure XDMCP is not enabled | Comment out Enable=true in the xdmcp block"
+      ansible.builtin.replace:
+        path: "{{ item.path }}"
+        after: '(?:^|\n)[ \t]*\[xdmcp\]'
+        before: '(?:\n[ \t]*\[|\Z)'
+        regexp: '(?i)^([ \t]*Enable\s*=\s*true\b.*)$'
+        replace: '# \1'
+      loop: "{{ discovered_gdm_xdmcp_files.files }}"
 
 - name: "1.8.7 | PATCH | Ensure Xwayland is configured"
   when:

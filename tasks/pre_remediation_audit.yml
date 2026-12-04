@@ -6,15 +6,6 @@
   ansible.builtin.include_tasks:
     file: LE_audit_setup.yml
 
-- name: Pre Audit Setup | Remove the previous audit content before it is copied or extracted again
-  when:
-    - audit_content in ['copy', 'archive', 'get_url']
-    - audit_conf_dir is search('/[^/]+-Audit/?$')
-    - not ((audit_log_dir | regex_replace('/+$', '')) ~ '/').startswith((audit_conf_dir | regex_replace('/+$', '')) ~ '/')
-  ansible.builtin.file:
-    path: "{{ audit_conf_dir }}"
-    state: absent
-
 - name: Pre Audit Setup | Ensure existence of {{ audit_conf_dir }}  # noqa name[template]
   ansible.builtin.file:
     path: "{{ audit_conf_dir }}"

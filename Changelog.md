@@ -2,6 +2,52 @@
 
 ## CIS Benchmark 4.0.0
 
+### December 2026 - QA fixes
+
+- 1.1.1.x, 3.2.x: modules unloaded, in-use modules set reboot required
+- 1.1.1.11: discovery script follows the benchmark, warning only when modules need review
+- 1.1.2.1.2 - 1.1.2.1.4: tmpfs /tmp from fstab gets the mount options
+- 1.3.1.3 - 1.3.1.5: python3-libselinux installed, SELinux tasks skipped in check mode without it
+- 1.3.1.6: unconfined services discovery reports command errors
+- 1.8.6: XDMCP Enable line commented out in the xdmcp section only
+- 2.1.22: X window server kept when rhel8cis_desktop_required
+- 2.4.1.x: rsyslog installed in prelim so cron directory modes hold
+- 3.1.2: wireless driver modules disabled, deny-listed and unloaded
+- 4.1.6: loopback rich rules written as permanent only
+- 4.1.7: firewalld zone review loop syntax fixed
+- 5.1.x: sshd settings set in the global section, Match blocks untouched
+- 5.3.2.1: authselect custom profile edits skipped in check mode until the profile exists
+- 5.4.1.x: discovery tasks report command errors
+- 5.4.2.1: extra UID 0 accounts locked with the user module
+- 5.4.2.2: non-root GID 0 users moved to their own group, not removed
+- 5.4.2.2: UID 0 accounts and accounts with home / or /root left in GID 0 with a warning
+- 5.4.2.3: tagged audit
+- 6.1.2, 6.1.3, 6.2.1.2.3, 7.2.8: package-dependent tasks skipped in check mode until the package is installed
+- 6.3.3.6: privileged command rules kept on tag-filtered runs
+- 6.3.4.2 - 6.3.4.4: every file in the audit log directory fixed
+- 7.1.11: world-writable and sticky-bit finds use the benchmark mount filter and exclusions
+- 7.2.x: discovery tasks report command errors
+- 7.2.9: dot file tasks skipped when there are no interactive users
+- mount option handlers keep the fstab source, type, dump and passno
+- auditd immutable state read from the kernel
+- Restart rsyslog and journal upload handlers skipped in check mode without the package
+- unused Update auditd rules handler removed
+- 60-disable_ipv6.conf: VLAN interface names written with a slash
+- initrd sysctl compare uses sha256sum
+- journald SystemKeepFree 500M, RuntimeKeepFree 50M
+- UID_MIN and UID_MAX fall back to defaults when unset
+- discovered UID_MIN and UID_MAX passed to the audit
+- rhel8cis_sshd_config_file passed to the audit
+- previous audit content no longer removed before copy
+- ci: PR pipelines triggered by pull_request, not pull_request_target; fork and Dependabot PRs skipped
+- ci: first-interaction welcome job removed
+- ci: PR pipelines merged into lockdown_workflow.yml
+- ci: each run publishes its result as a pipeline badge
+- ci: test instance destroyed unless debug is enabled
+- ci: aws-actions/configure-aws-credentials 6.3.1
+- ci: Dependabot update target set
+- README: pipeline badges read the published results
+
 ### November 2026 - QA fixes
 
 - playbook user lock check matches the exact username

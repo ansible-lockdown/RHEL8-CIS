@@ -104,7 +104,9 @@
       register: discovered_aidecheck_units
 
     - name: "6.1.2 | PATCH | Ensure filesystem integrity is regularly checked | timer service"
-      when: rhel8cis_aide_scan == 'timer'
+      when:
+        - rhel8cis_aide_scan == 'timer'
+        - not (ansible_check_mode and discovered_aidecheck_units is changed)
       ansible.builtin.systemd:
         name: aidecheck.timer
         daemon_reload: "{{ discovered_aidecheck_units is changed }}"
@@ -112,7 +114,9 @@
         enabled: true
 
 - name: "6.1.3 | Ensure cryptographic mechanisms are used to protect the integrity of audit tools"
-  when: rhel8cis_rule_6_1_3
+  when:
+    - rhel8cis_rule_6_1_3
+    - not ansible_check_mode or 'aide' in ansible_facts['packages']
   tags:
     - level1-server
     - level1-workstation

@@ -54,10 +54,7 @@
     state: directory
     mode: 'g-w,o-rwx'
 
-- name: |
-    "6.3.4.2 | PATCH | Ensure audit log files mode is configured"
-    "6.3.4.3 | PATCH | Ensure audit log files owner is configured"
-    "6.3.4.4 | PATCH | Ensure audit log files group owner is configured"
+- name: "6.3.4.x | AUDIT | Discover files in the audit log directory"
   when: rhel8cis_rule_6_3_4_2 or rhel8cis_rule_6_3_4_3 or rhel8cis_rule_6_3_4_4
   tags:
     - level2-server
@@ -68,13 +65,66 @@
     - rule_6.3.4.2
     - rule_6.3.4.3
     - rule_6.3.4.4
+  ansible.builtin.find:
+    paths: "{{ discovered_auditd_logfile.stdout | dirname }}"
+    file_type: file
+    hidden: true
+    recurse: false
+  register: discovered_auditd_log_dir_files
+
+- name: "6.3.4.2 | PATCH | Ensure audit log files mode is configured"
+  when: rhel8cis_rule_6_3_4_2
+  tags:
+    - level2-server
+    - level2-workstation
+    - automated
+    - patch
+    - auditd
+    - rule_6.3.4.2
     - NIST800-53R5_AU-3
     - NIST800-53R5_CM-7
   ansible.builtin.file:
-    path: "{{ discovered_auditd_logfile.stdout }}"
+    path: "{{ item.path }}"
     mode: 'u-x,g-wx,o-rwx'
+  failed_when: discovered_audit_log_file_mode.state not in [ 'file', 'absent' ]
+  register: discovered_audit_log_file_mode
+  loop: "{{ discovered_auditd_log_dir_files.files | default([]) }}"
+
+- name: "6.3.4.3 | PATCH | Ensure audit log files owner is configured"
+  when: rhel8cis_rule_6_3_4_3
+  tags:
+    - level2-server
+    - level2-workstation
+    - automated
+    - patch
+    - auditd
+    - rule_6.3.4.3
+    - NIST800-53R5_AU-3
+    - NIST800-53R5_CM-7
+  ansible.builtin.file:
+    path: "{{ item.path }}"
     owner: root
-    group: root
+  failed_when: discovered_audit_log_file_owner.state not in [ 'file', 'absent' ]
+  register: discovered_audit_log_file_owner
+  loop: "{{ discovered_auditd_log_dir_files.files | default([]) }}"
+
+- name: "6.3.4.4 | PATCH | Ensure audit log files group owner is configured"
+  when: rhel8cis_rule_6_3_4_4
+  tags:
+    - level2-server
+    - level2-workstation
+    - automated
+    - patch
+    - auditd
+    - rule_6.3.4.4
+    - NIST800-53R5_AU-3
+    - NIST800-53R5_CM-7
+  ansible.builtin.file:
+    path: "{{ item.path }}"
+    group: "{{ (item.gr_name in ['root', 'adm']) | ternary(item.gr_name, 'root') }}"
+  failed_when: discovered_audit_log_file_group.state not in [ 'file', 'absent' ]
+  register: discovered_audit_log_file_group
+  loop: "{{ discovered_auditd_log_dir_files.files | default([]) }}"
 
 - name: "6.3.4.5 | PATCH | Ensure audit configuration files mode is configured"
   when: rhel8cis_rule_6_3_4_5

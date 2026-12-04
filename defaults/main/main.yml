@@ -756,8 +756,8 @@ rhel8cis_firewalld_target: DROP
 ## Section5 vars
 ######
 # This value, containing the absolute filepath of the produced 'sshd' config file, allows usage of
-# drop-in files('/etc/ssh/ssh_config.d/{ssh_drop_in_name}.conf', supported by RHEL>=8.6) when CIS adopts them.
-# Otherwise, the default value is '/etc/ssh/ssh_config'.
+# drop-in files('/etc/ssh/sshd_config.d/{ssh_drop_in_name}.conf', supported by RHEL>=8.6) when CIS adopts them.
+# Otherwise, the default value is '/etc/ssh/sshd_config'. The audit reads the same file.
 rhel8cis_sshd_config_file: /etc/ssh/sshd_config
 
 ## If using the allow/deny user groups options
@@ -1001,9 +1001,9 @@ rhel8cis_journal_trustedcertificatefile: "/etc/ssl/ca/trusted.pem"
 # rhel8cis_journald_systemmaxuse is the max amount of disk space the logs will use
 rhel8cis_journald_systemmaxuse: 10M
 # rhel8cis_journald_systemkeepfree is the amount of disk space to keep free
-rhel8cis_journald_systemkeepfree: 100G
+rhel8cis_journald_systemkeepfree: 500M
 rhel8cis_journald_runtimemaxuse: 10M
-rhel8cis_journald_runtimekeepfree: 100G
+rhel8cis_journald_runtimekeepfree: 50M
 # rhel8cis_journald_MaxFileSec is how long in time to keep log files. Values are Xm, Xh, Xday, Xweek, Xmonth, Xyear, for example 2week is two weeks
 rhel8cis_journald_maxfilesec: 1month
 

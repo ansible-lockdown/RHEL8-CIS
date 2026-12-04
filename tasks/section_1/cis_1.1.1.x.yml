@@ -33,6 +33,17 @@
       community.general.modprobe:
         name: cramfs
         state: absent
+      failed_when:
+        - discovered_cramfs_unload.failed | default(false)
+        - discovered_cramfs_unload.msg | default('') is not search('is in use|is builtin')
+      register: discovered_cramfs_unload
+
+    - name: "1.1.1.1 | PATCH | Ensure cramfs kernel module is not available | Reboot required while cramfs is in use"
+      when:
+        - not system_is_container
+        - discovered_cramfs_unload.stderr | default('') is search('in use')
+      ansible.builtin.set_fact:
+        reboot_required: true
 
 - name: "1.1.1.2 | PATCH | Ensure freevxfs kernel module is not available"
   when: rhel8cis_rule_1_1_1_2
@@ -67,6 +78,17 @@
       community.general.modprobe:
         name: freevxfs
         state: absent
+      failed_when:
+        - discovered_freevxfs_unload.failed | default(false)
+        - discovered_freevxfs_unload.msg | default('') is not search('is in use|is builtin')
+      register: discovered_freevxfs_unload
+
+    - name: "1.1.1.2 | PATCH | Ensure freevxfs kernel module is not available | Reboot required while freevxfs is in use"
+      when:
+        - not system_is_container
+        - discovered_freevxfs_unload.stderr | default('') is search('in use')
+      ansible.builtin.set_fact:
+        reboot_required: true
 
 - name: "1.1.1.3 | PATCH | Ensure hfs kernel module is not available"
   when: rhel8cis_rule_1_1_1_3
@@ -101,6 +123,17 @@
       community.general.modprobe:
         name: hfs
         state: absent
+      failed_when:
+        - discovered_hfs_unload.failed | default(false)
+        - discovered_hfs_unload.msg | default('') is not search('is in use|is builtin')
+      register: discovered_hfs_unload
+
+    - name: "1.1.1.3 | PATCH | Ensure hfs kernel module is not available | Reboot required while hfs is in use"
+      when:
+        - not system_is_container
+        - discovered_hfs_unload.stderr | default('') is search('in use')
+      ansible.builtin.set_fact:
+        reboot_required: true
 
 - name: "1.1.1.4 | PATCH | Ensure hfsplus kernel module is not available"
   when: rhel8cis_rule_1_1_1_4
@@ -135,6 +168,17 @@
       community.general.modprobe:
         name: hfsplus
         state: absent
+      failed_when:
+        - discovered_hfsplus_unload.failed | default(false)
+        - discovered_hfsplus_unload.msg | default('') is not search('is in use|is builtin')
+      register: discovered_hfsplus_unload
+
+    - name: "1.1.1.4 | PATCH | Ensure hfsplus kernel module is not available | Reboot required while hfsplus is in use"
+      when:
+        - not system_is_container
+        - discovered_hfsplus_unload.stderr | default('') is search('in use')
+      ansible.builtin.set_fact:
+        reboot_required: true
 
 - name: "1.1.1.5 | PATCH | Ensure jffs2 kernel module is not available"
   when: rhel8cis_rule_1_1_1_5
@@ -169,6 +213,17 @@
       community.general.modprobe:
         name: jffs2
         state: absent
+      failed_when:
+        - discovered_jffs2_unload.failed | default(false)
+        - discovered_jffs2_unload.msg | default('') is not search('is in use|is builtin')
+      register: discovered_jffs2_unload
+
+    - name: "1.1.1.5 | PATCH | Ensure jffs2 kernel module is not available | Reboot required while jffs2 is in use"
+      when:
+        - not system_is_container
+        - discovered_jffs2_unload.stderr | default('') is search('in use')
+      ansible.builtin.set_fact:
+        reboot_required: true
 
 - name: "1.1.1.6 | PATCH | Ensure overlay kernel module is not available"
   when: rhel8cis_rule_1_1_1_6
@@ -203,6 +258,17 @@
       community.general.modprobe:
         name: overlay
         state: absent
+      failed_when:
+        - discovered_overlay_unload.failed | default(false)
+        - discovered_overlay_unload.msg | default('') is not search('is in use|is builtin')
+      register: discovered_overlay_unload
+
+    - name: "1.1.1.6 | PATCH | Ensure overlay kernel module is not available | Reboot required while overlay is in use"
+      when:
+        - not system_is_container
+        - discovered_overlay_unload.stderr | default('') is search('in use')
+      ansible.builtin.set_fact:
+        reboot_required: true
 
 - name: "1.1.1.7 | PATCH | Ensure squashfs kernel module is not available"
   when: rhel8cis_rule_1_1_1_7
@@ -237,6 +303,17 @@
       community.general.modprobe:
         name: squashfs
         state: absent
+      failed_when:
+        - discovered_squashfs_unload.failed | default(false)
+        - discovered_squashfs_unload.msg | default('') is not search('is in use|is builtin')
+      register: discovered_squashfs_unload
+
+    - name: "1.1.1.7 | PATCH | Ensure squashfs kernel module is not available | Reboot required while squashfs is in use"
+      when:
+        - not system_is_container
+        - discovered_squashfs_unload.stderr | default('') is search('in use')
+      ansible.builtin.set_fact:
+        reboot_required: true
 
 - name: "1.1.1.8 | PATCH | Ensure udf kernel module is not available"
   when: rhel8cis_rule_1_1_1_8
@@ -271,6 +348,17 @@
       community.general.modprobe:
         name: udf
         state: absent
+      failed_when:
+        - discovered_udf_unload.failed | default(false)
+        - discovered_udf_unload.msg | default('') is not search('is in use|is builtin')
+      register: discovered_udf_unload
+
+    - name: "1.1.1.8 | PATCH | Ensure udf kernel module is not available | Reboot required while udf is in use"
+      when:
+        - not system_is_container
+        - discovered_udf_unload.stderr | default('') is search('in use')
+      ansible.builtin.set_fact:
+        reboot_required: true
 
 - name: "1.1.1.9 | PATCH | Ensure firewire-core kernel module is not available"
   when: rhel8cis_rule_1_1_1_9
@@ -305,6 +393,17 @@
       community.general.modprobe:
         name: firewire-core
         state: absent
+      failed_when:
+        - discovered_firewire_core_unload.failed | default(false)
+        - discovered_firewire_core_unload.msg | default('') is not search('is in use|is builtin')
+      register: discovered_firewire_core_unload
+
+    - name: "1.1.1.9 | PATCH | Ensure firewire-core kernel module is not available | Reboot required while firewire-core is in use"
+      when:
+        - not system_is_container
+        - discovered_firewire_core_unload.stderr | default('') is search('in use')
+      ansible.builtin.set_fact:
+        reboot_required: true
 
 - name: "1.1.1.10 | PATCH | Ensure usb-storage kernel module is not available"
   when: rhel8cis_rule_1_1_1_10
@@ -341,6 +440,17 @@
       community.general.modprobe:
         name: usb-storage
         state: absent
+      failed_when:
+        - discovered_usb_storage_unload.failed | default(false)
+        - discovered_usb_storage_unload.msg | default('') is not search('is in use|is builtin')
+      register: discovered_usb_storage_unload
+
+    - name: "1.1.1.10 | PATCH | Ensure usb-storage kernel module is not available | Reboot required while usb-storage is in use"
+      when:
+        - not system_is_container
+        - discovered_usb_storage_unload.stderr | default('') is search('in use')
+      ansible.builtin.set_fact:
+        reboot_required: true
 
 - name: "1.1.1.11 | PATCH | Ensure unused filesystems kernel modules are not available"
   when: rhel8cis_rule_1_1_1_11
@@ -371,12 +481,12 @@
       register: discovered_fs_modules_loaded
 
     - name: "1.1.1.11 | AUDIT | Ensure unused filesystems kernel modules are not available | Output Warning"
-      when: discovered_fs_modules_loaded.stdout | default('') | length > 0
+      when: discovered_fs_modules_loaded.rc | default(0) == 99
       ansible.builtin.debug:
         msg: "{{ ['Warning!! Discovered loaded Filesystem modules that need attention. This is a manual task'] + discovered_fs_modules_loaded.stdout_lines }}"
 
     - name: "1.1.1.11 | AUDIT | Ensure unused filesystems kernel modules are not available | Capture Warning"
-      when: discovered_fs_modules_loaded.stdout | default('') | length > 0
+      when: discovered_fs_modules_loaded.rc | default(0) == 99
       ansible.builtin.import_tasks:
         file: warning_facts.yml
 
