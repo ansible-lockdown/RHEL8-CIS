@@ -20,7 +20,6 @@
       args:
         executable: "{{ rhel8cis_shell_executable }}"
       changed_when: false
-      failed_when: false
       check_mode: false
       register: discovered_nonshadowed_users
 
@@ -87,7 +86,7 @@
       args:
         executable: "{{ rhel8cis_shell_executable }}"
       changed_when: false
-      failed_when: false
+      failed_when: discovered_passwd_gid_check.rc not in [ 0, 1, 2 ]
       check_mode: false
       register: discovered_passwd_gid_check
 
@@ -121,7 +120,6 @@
       args:
         executable: "{{ rhel8cis_shell_executable }}"
       changed_when: false
-      failed_when: false
       check_mode: false
       register: discovered_user_uid_check
 
@@ -159,7 +157,6 @@
       args:
         executable: "{{ rhel8cis_shell_executable }}"
       changed_when: false
-      failed_when: false
       check_mode: false
       register: discovered_user_gid_check
 
@@ -197,7 +194,6 @@
       args:
         executable: "{{ rhel8cis_shell_executable }}"
       changed_when: false
-      failed_when: false
       check_mode: false
       register: discovered_username_check
 
@@ -235,7 +231,6 @@
       args:
         executable: "{{ rhel8cis_shell_executable }}"
       changed_when: false
-      failed_when: false
       check_mode: false
       register: discovered_group_check
 
@@ -287,7 +282,9 @@
       loop: "{{ discovered_interactive_homes.results | default([]) | selectattr('stat.isdir', 'defined') | selectattr('stat.isdir') | map(attribute='item') | list }}"
 
     - name: "7.2.8 | PATCH | Ensure local interactive user home directories are configured | Set group ACL"
-      when: not system_is_container
+      when:
+        - not system_is_container
+        - not ansible_check_mode or 'acl' in ansible_facts['packages']
       ansible.posix.acl:
         path: "{{ item }}"
         default: true
@@ -297,7 +294,9 @@
       loop: "{{ discovered_interactive_homes.results | default([]) | selectattr('stat.isdir', 'defined') | selectattr('stat.isdir') | map(attribute='item') | list }}"
 
     - name: "7.2.8 | PATCH | Ensure local interactive user home directories are configured | Set other ACL"
-      when: not system_is_container
+      when:
+        - not system_is_container
+        - not ansible_check_mode or 'acl' in ansible_facts['packages']
       ansible.posix.acl:
         path: "{{ item }}"
         default: true
@@ -326,6 +325,7 @@
     warn_control_id: '7.2.9'
   block:
     - name: "7.2.9 | AUDIT | Ensure local interactive user dot files access is configured"
+      when: prelim_interactive_users_home.stdout_lines | length > 0
       ansible.builtin.shell: |
         set -o pipefail
         find {{ prelim_interactive_users_home.stdout_lines | list | join(' ') }} -name "\.*" -type f
@@ -338,7 +338,7 @@
 
     - name: "7.2.9 | AUDIT | Ensure local interactive user dot files access is configured | Warning on files found"
       when:
-        - discovered_homedir_hidden_files.stdout | length > 0
+        - discovered_homedir_hidden_files.stdout | default('') | length > 0
         - not rhel8cis_dotperm_ansiblemanaged
       ansible.builtin.debug:
         msg:
@@ -346,19 +346,19 @@
 
     - name: "7.2.9 | AUDIT | Ensure local interactive user dot files access is configured | Set warning count"
       when:
-        - discovered_homedir_hidden_files.stdout | length > 0
+        - discovered_homedir_hidden_files.stdout | default('') | length > 0
         - not rhel8cis_dotperm_ansiblemanaged
       ansible.builtin.import_tasks:
         file: warning_facts.yml
 
     - name: "7.2.9 | AUDIT | Ensure local interactive user dot files access is configured"
       when:
-        - discovered_homedir_hidden_files.stdout | length > 0
+        - discovered_homedir_hidden_files.stdout | default('') | length > 0
         - rhel8cis_dotperm_ansiblemanaged
       block:
         - name: "7.2.9 | AUDIT | Ensure local interactive user dot files access is configured | Changes files if configured .bash_history & .netrc"
           when:
-            - discovered_homedir_hidden_files.stdout | length > 0
+            - discovered_homedir_hidden_files.stdout | default('') | length > 0
             - item | basename in ['.bash_history','.netrc']
           ansible.builtin.file:
             path: "{{ item }}"

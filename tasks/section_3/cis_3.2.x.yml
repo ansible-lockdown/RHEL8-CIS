@@ -36,6 +36,17 @@
       community.general.modprobe:
         name: atm
         state: absent
+      failed_when:
+        - discovered_atm_unload.failed | default(false)
+        - discovered_atm_unload.msg | default('') is not search('is in use|is builtin')
+      register: discovered_atm_unload
+
+    - name: "3.2.1 | PATCH | Ensure atm kernel module is not available | Reboot required while atm is in use"
+      when:
+        - not system_is_container
+        - discovered_atm_unload.stderr | default('') is search('in use')
+      ansible.builtin.set_fact:
+        reboot_required: true
 
 - name: "3.2.2 | PATCH | Ensure can kernel module is not available"
   when: rhel8cis_rule_3_2_2
@@ -73,6 +84,17 @@
       community.general.modprobe:
         name: can
         state: absent
+      failed_when:
+        - discovered_can_unload.failed | default(false)
+        - discovered_can_unload.msg | default('') is not search('is in use|is builtin')
+      register: discovered_can_unload
+
+    - name: "3.2.2 | PATCH | Ensure can kernel module is not available | Reboot required while can is in use"
+      when:
+        - not system_is_container
+        - discovered_can_unload.stderr | default('') is search('in use')
+      ansible.builtin.set_fact:
+        reboot_required: true
 
 - name: "3.2.3 | PATCH | Ensure dccp kernel module is not available"
   when: rhel8cis_rule_3_2_3
@@ -110,6 +132,17 @@
       community.general.modprobe:
         name: dccp
         state: absent
+      failed_when:
+        - discovered_dccp_unload.failed | default(false)
+        - discovered_dccp_unload.msg | default('') is not search('is in use|is builtin')
+      register: discovered_dccp_unload
+
+    - name: "3.2.3 | PATCH | Ensure dccp kernel module is not available | Reboot required while dccp is in use"
+      when:
+        - not system_is_container
+        - discovered_dccp_unload.stderr | default('') is search('in use')
+      ansible.builtin.set_fact:
+        reboot_required: true
 
 - name: "3.2.4 | PATCH | Ensure rds kernel module is not available"
   when: rhel8cis_rule_3_2_4
@@ -147,6 +180,17 @@
       community.general.modprobe:
         name: rds
         state: absent
+      failed_when:
+        - discovered_rds_unload.failed | default(false)
+        - discovered_rds_unload.msg | default('') is not search('is in use|is builtin')
+      register: discovered_rds_unload
+
+    - name: "3.2.4 | PATCH | Ensure rds kernel module is not available | Reboot required while rds is in use"
+      when:
+        - not system_is_container
+        - discovered_rds_unload.stderr | default('') is search('in use')
+      ansible.builtin.set_fact:
+        reboot_required: true
 
 - name: "3.2.5 | PATCH | Ensure sctp kernel module is not available"
   when: rhel8cis_rule_3_2_5
@@ -184,6 +228,17 @@
       community.general.modprobe:
         name: sctp
         state: absent
+      failed_when:
+        - discovered_sctp_unload.failed | default(false)
+        - discovered_sctp_unload.msg | default('') is not search('is in use|is builtin')
+      register: discovered_sctp_unload
+
+    - name: "3.2.5 | PATCH | Ensure sctp kernel module is not available | Reboot required while sctp is in use"
+      when:
+        - not system_is_container
+        - discovered_sctp_unload.stderr | default('') is search('in use')
+      ansible.builtin.set_fact:
+        reboot_required: true
 
 - name: "3.2.6 | PATCH | Ensure tipc kernel module is not available"
   when: rhel8cis_rule_3_2_6
@@ -221,3 +276,14 @@
       community.general.modprobe:
         name: tipc
         state: absent
+      failed_when:
+        - discovered_tipc_unload.failed | default(false)
+        - discovered_tipc_unload.msg | default('') is not search('is in use|is builtin')
+      register: discovered_tipc_unload
+
+    - name: "3.2.6 | PATCH | Ensure tipc kernel module is not available | Reboot required while tipc is in use"
+      when:
+        - not system_is_container
+        - discovered_tipc_unload.stderr | default('') is search('in use')
+      ansible.builtin.set_fact:
+        reboot_required: true

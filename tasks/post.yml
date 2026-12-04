@@ -45,7 +45,7 @@
         grep -qE ' etc/sysctl(\.conf|\.d/)' <<< "$listing" || exit 0
         for f in /etc/sysctl.conf /etc/sysctl.d/*.conf; do
           [ -f "$f" ] && [ ! -L "$f" ] || continue
-          lsinitrd -f "${f#/}" "$img" 2>/dev/null | cmp -s - "$f" || echo "$f"
+          [ "$(lsinitrd -f "${f#/}" "$img" 2>/dev/null | sha256sum)" = "$(sha256sum < "$f")" ] || echo "$f"
         done
       args:
         executable: "{{ rhel8cis_shell_executable }}"

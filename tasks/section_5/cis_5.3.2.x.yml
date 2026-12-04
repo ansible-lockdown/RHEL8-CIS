@@ -13,6 +13,11 @@
     - authselect
     - rule_5.3.2.1
   block:
+    - name: "5.3.2.1 | AUDIT | Ensure active authselect profile includes pam modules | Check the custom profile exists"
+      ansible.builtin.stat:
+        path: "/etc/authselect/custom/{{ rhel8cis_authselect_custom_profile_name }}"
+      register: discovered_authselect_custom_profile_present
+
     - name: "5.3.2.1 | PATCH | Ensure active authselect profile includes pam modules | Create custom profiles"
       when: rhel8cis_authselect_custom_profile_name not in prelim_authselect_current_profile.stdout or prelim_authselect_current_profile.stdout is not defined
       ansible.builtin.command: "/usr/bin/authselect create-profile {{ rhel8cis_authselect_custom_profile_name }} -b {{ rhel8cis_authselect_default_profile_to_copy }}"
@@ -21,13 +26,16 @@
         creates: "/etc/authselect/custom/{{ rhel8cis_authselect_custom_profile_name }}"
 
     - name: "5.3.2.1 | AUDIT | Ensure active authselect profile includes pam modules | get profile features"
+      when: not ansible_check_mode or discovered_authselect_custom_profile_present.stat.exists
       ansible.builtin.command: "/usr/bin/authselect list-features custom/{{ rhel8cis_authselect_custom_profile_name }}"
       changed_when: false
       check_mode: false
       register: discovered_authselect_profile_features
 
     - name: "5.3.2.1 | PATCH | Ensure active authselect profile includes pam modules | Add missing pam modules to config | pwquality"
-      when: "'with-pwquality' not in discovered_authselect_profile_features.stdout_lines"
+      when:
+        - discovered_authselect_profile_features is not skipped
+        - "'with-pwquality' not in discovered_authselect_profile_features.stdout_lines"
       ansible.builtin.lineinfile:
         path: "/etc/authselect/custom/{{ rhel8cis_authselect_custom_profile_name }}/{{ item }}-auth"
         regexp: ^password\s*requisite\s*pam_pwquality.so.*
@@ -40,14 +48,16 @@
     - name: "5.3.2.1 | AUDIT | Ensure active authselect profile includes pam modules | Get current profile and features"
       ansible.builtin.command: authselect current
       changed_when: false
-      failed_when: false
+      failed_when: discovered_authselect_current_profile.rc not in [ 0, 1, 2 ]
       check_mode: false
       register: discovered_authselect_current_profile
 
     - name: "5.3.2.1 | PATCH | Ensure active authselect profile includes pam modules | Backup and Add pam modules"
-      when: >-
-        ('custom/' ~ rhel8cis_authselect_custom_profile_name) not in discovered_authselect_current_profile.stdout or
-        (discovered_authselect_wanted_features | difference(discovered_authselect_current_profile.stdout_lines | map('regex_replace', '^-\\s*', '') | list) | length > 0)
+      when:
+        - discovered_authselect_profile_features is not skipped
+        - >-
+          ('custom/' ~ rhel8cis_authselect_custom_profile_name) not in discovered_authselect_current_profile.stdout or
+          (discovered_authselect_wanted_features | difference(discovered_authselect_current_profile.stdout_lines | map('regex_replace', '^-\\s*', '') | list) | length > 0)
       ansible.builtin.command: "/usr/bin/authselect select custom/{{ rhel8cis_authselect_custom_profile_name }} {{ discovered_authselect_keep_features | union(discovered_authselect_wanted_features) | join(' ') }} --force --backup=rhel8cis-preremediate-{{ lookup('pipe', 'date +%Y-%m-%d-%H%M') }}"
       vars:
         discovered_authselect_wanted_features: "{{ (['with-faillock'] if rhel8cis_rule_5_3_2_2 else []) + (['with-pwquality'] if rhel8cis_rule_5_3_2_3 else []) + (['with-pwhistory'] if rhel8cis_rule_5_3_2_4 else []) + (['without-nullok'] if rhel8cis_rule_5_3_3_4_1 else []) }}"

@@ -92,7 +92,6 @@
     - name: "6.2.2.5 | AUDIT | Ensure rsyslog logging is configured | rsyslog current config message out"
       ansible.builtin.command: cat /etc/rsyslog.conf
       changed_when: false
-      failed_when: false
       check_mode: false
       register: discovered_captured_rsyslog_conf
 

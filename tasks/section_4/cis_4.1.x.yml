@@ -165,7 +165,6 @@
     rich_rule: "{{ item }}"
     zone: "{{ rhel8cis_loopback_firewall_zone }}"
     permanent: true
-    immediate: true
     state: enabled
   loop:
     - rule family="ipv4" source address="127.0.0.1" destination not address="127.0.0.1" drop
@@ -187,7 +186,7 @@
     - name: "4.1.7 | AUDIT | Ensure firewalld services and ports are configured | Get list of services and ports"
       ansible.builtin.shell: |
         set -o pipefail
-        firewall-cmd --get-active-zones | awk '!/:/ {print $1}' | while read ZN; do firewall-cmd --list-all --zone=$ZN;
+        firewall-cmd --get-active-zones | awk '!/:/ {print $1}' | while read ZN; do firewall-cmd --list-all --zone=$ZN; done
       args:
         executable: "{{ rhel8cis_shell_executable }}"
       changed_when: false

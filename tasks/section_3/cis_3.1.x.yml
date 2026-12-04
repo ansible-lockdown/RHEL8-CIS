@@ -68,6 +68,52 @@
     - name: "3.1.2 | PATCH | Ensure wireless interfaces are not available | Wireless adapters present"
       when: discovered_wireless_adapters.stdout | length > 0
       block:
+        - name: "3.1.2 | AUDIT | Ensure wireless interfaces are not available | Discover wireless driver modules"
+          ansible.builtin.shell: |
+            set -o pipefail
+            for l_dir in $(find /sys/class/net/*/ -type d -name wireless); do
+              l_mod="$(readlink -e "$(dirname "$l_dir")"/device/driver/module)" || continue
+              basename "$l_mod"
+            done | sort -u
+          args:
+            executable: "{{ rhel8cis_shell_executable }}"
+          changed_when: false
+          check_mode: false
+          register: discovered_wireless_modules
+
+        - name: "3.1.2 | PATCH | Ensure wireless interfaces are not available | Set wireless driver modules un-loadable"
+          ansible.builtin.lineinfile:
+            path: "/etc/modprobe.d/{{ item }}.conf"
+            regexp: '^\s*#?\s*install\s+{{ item }}(\s|$)'
+            line: "install {{ item }} /bin/false"
+            create: true
+            mode: 'go-rwx'
+          loop: "{{ discovered_wireless_modules.stdout_lines }}"
+
+        - name: "3.1.2 | PATCH | Ensure wireless interfaces are not available | Deny list wireless driver modules"
+          ansible.builtin.lineinfile:
+            path: "/etc/modprobe.d/{{ item }}.conf"
+            regexp: '^\s*#?\s*blacklist\s+{{ item }}(\s|$)'
+            line: "blacklist {{ item }}"
+            create: true
+            mode: 'go-rwx'
+          loop: "{{ discovered_wireless_modules.stdout_lines }}"
+
+        - name: "3.1.2 | PATCH | Ensure wireless interfaces are not available | Unload wireless driver modules"
+          community.general.modprobe:
+            name: "{{ item }}"
+            state: absent
+          loop: "{{ discovered_wireless_modules.stdout_lines }}"
+          failed_when:
+            - discovered_wireless_unload.failed | default(false)
+            - discovered_wireless_unload.msg | default('') is not search('is in use|is builtin')
+          register: discovered_wireless_unload
+
+        - name: "3.1.2 | PATCH | Ensure wireless interfaces are not available | Reboot required while a wireless driver module is in use"
+          when: discovered_wireless_unload.results | default([]) | selectattr('stderr', 'defined') | map(attribute='stderr') | select('search', 'in use') | list | length > 0
+          ansible.builtin.set_fact:
+            reboot_required: true
+
         - name: "3.1.2 | PATCH | Ensure wireless interfaces are not available | Install NetworkManager if wireless adapter present"
           when:
             - "'NetworkManager' not in ansible_facts['packages']"

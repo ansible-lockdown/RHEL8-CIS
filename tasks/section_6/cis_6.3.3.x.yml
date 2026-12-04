@@ -77,22 +77,8 @@
     - NIST800-53R5_AU-3
     - auditd
     - rule_6.3.3.6
-  block:
-    - name: "6.3.3.6 | PATCH | Ensure use of privileged commands are collected"
-      ansible.builtin.shell: |
-        set -o pipefail
-        for i in  $(df | grep '^/dev' | awk '{ print $NF }'); do find $i -xdev -type f -perm /6000 2>/dev/null; done
-      args:
-        executable: "{{ rhel8cis_shell_executable }}"
-      changed_when: false
-      failed_when: false
-      check_mode: false
-      register: discovered_privilege_procs
-
-    - name: "6.3.3.6 | PATCH | Ensure use of privileged commands are collected"
-      ansible.builtin.set_fact:
-        rhel8cis_update_audit_template: true
-      notify: Update auditd rules
+  ansible.builtin.set_fact:
+    rhel8cis_update_audit_template: true
 
 - name: "6.3.3.7 | PATCH | Ensure unsuccessful file access attempts are collected"
   when: rhel8cis_rule_6_3_3_7

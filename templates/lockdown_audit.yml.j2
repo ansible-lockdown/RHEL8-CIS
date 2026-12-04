@@ -613,6 +613,9 @@ rhel8cis_active_firewall_zone: {{ rhel8cis_active_firewall_zone }}
 #######
 ## Section4 vars
 ######
+# sshd config file the 5.1.x settings are written to
+rhel8cis_sshd_config_file: {{ rhel8cis_sshd_config_file }}
+
 ## If using the allow/deny user groups options
 rhel8cis_sshd_limited: {{ rhel8cis_sshd_limited }}
 
@@ -738,6 +741,9 @@ rhel8cis_force_user_warnage: {{ rhel8cis_force_user_warnage }}
 rhel8cis_sudoers_exclude_nopasswd_list: {{ rhel8cis_sudoers_exclude_nopasswd_list | to_json }}
 # 5.4.2.7 system accounts allowed a shell
 rhel8cis_system_users_shell: {{ rhel8cis_system_users_shell | to_json }}
+# Interactive UID range, discovered from /etc/login.defs when rhel8cis_discover_int_uid is true
+min_int_uid: {{ prelim_min_int_uid | default(min_int_uid) }}
+max_int_uid: {{ prelim_max_int_uid | default(max_int_uid) }}
 # 5.4.2.7 the connecting user the role leaves alone
 rhel8cis_playbook_user: '{{ ansible_facts['env']['SUDO_USER'] | default(ansible_user | default('')) }}'
 # 7.2.9 dot file permissions managed by the role
