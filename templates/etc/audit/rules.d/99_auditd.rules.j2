@@ -39,7 +39,7 @@
 -w /etc/sysconfig/network-scripts/ -p wa -k system-locale
 -w /etc/NetworkManager -p wa -k system-locale
 {% endif %}
-{% if rhel8cis_rule_6_3_3_6 %}
+{% if rhel8cis_rule_6_3_3_6 and discovered_privilege_procs.stdout_lines is defined %}
 {% for proc in discovered_privilege_procs.stdout_lines -%}
 -a always,exit -F path={{ proc }} -F perm=x -F auid>={{ prelim_min_int_uid }} -F auid!=unset -k privileged
 {% endfor %}
